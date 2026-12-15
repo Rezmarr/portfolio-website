@@ -1,0 +1,13 @@
+'use strict';
+document.documentElement.classList.add('js');
+const menu=document.querySelector('#menu'), nav=document.querySelector('#navigation');
+function toggleMenu(open=!nav.classList.contains('open')){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));}
+menu.addEventListener('click',()=>toggleMenu());nav.addEventListener('click',e=>{if(e.target.matches('a'))toggleMenu(false);});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggleMenu(false);menu.focus();}});
+const filters=document.querySelectorAll('[data-filter]'), projects=document.querySelectorAll('[data-category]');
+function filterProjects(category){let count=0;projects.forEach(project=>{project.hidden=category!=='all'&&project.dataset.category!==category;if(!project.hidden)count++;});filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.filter===category)));document.querySelector('#filter-status').textContent=count+' project'+(count===1?'':'s')+' shown';}
+filters.forEach(button=>button.addEventListener('click',()=>filterProjects(button.dataset.filter)));filterProjects('all');
+const dialog=document.querySelector('#lightbox'), preview=document.querySelector('#preview');let opener;
+document.querySelectorAll('.image-button').forEach(button=>button.addEventListener('click',()=>{opener=button;const img=button.querySelector('img');preview.src=img.src;preview.alt=img.alt;dialog.showModal();}));document.querySelector('#close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});dialog.addEventListener('close',()=>opener?.focus());
+const form=document.querySelector('#contact-form'), fields=[...form.querySelectorAll('input,textarea')], status=document.querySelector('#form-status');form.noValidate=true;
+function validate(field){let error='';if(!field.value.trim())error='This field is required.';else if(field.type==='email'&&field.validity.typeMismatch)error='Enter a valid email address.';document.getElementById(field.id+'-error').textContent=error;field.setAttribute('aria-invalid',String(Boolean(error)));return !error;}
+fields.forEach(field=>{field.addEventListener('blur',()=>validate(field));field.addEventListener('input',()=>{validate(field);status.textContent='';});});form.addEventListener('submit',e=>{e.preventDefault();const invalid=fields.filter(field=>!validate(field));if(invalid.length){status.textContent='Please correct the highlighted fields.';invalid[0].focus();return;}status.textContent='Message validated successfully. Demo only: no message was sent.';});
